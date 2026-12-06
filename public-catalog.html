@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#087f8c">
+<title>Điện thoại đang có sẵn</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<style>
+:root{color-scheme:light;--bg:#f5f7fa;--card:#fff;--text:#17212b;--muted:#667085;--border:#e4e7ec;--brand:#087f8c;--brand-dark:#075e66;--soft:#eaf7f7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid var(--border);box-shadow:0 2px 10px #1018280a}
+.header-inner{max-width:1240px;min-height:76px;margin:auto;padding:12px 22px;display:grid;grid-template-columns:auto minmax(220px,1fr) auto;align-items:center;gap:24px}
+.brand{color:var(--brand-dark);font-size:21px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}.brand span{color:#f08a24}
+.search{width:100%;height:44px;padding:0 15px;border:1px solid var(--border);border-radius:8px;background:#f9fafb;color:var(--text);font:inherit}
+.month-control{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;white-space:nowrap}
+select,button{padding:9px 11px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);font:inherit}
+button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+main{max-width:1240px;margin:0 auto;padding:24px 22px 40px}
+.hero{padding:22px 24px;border-radius:12px;background:linear-gradient(115deg,#075e66,#0a8791 62%,#55b6ae);color:#fff}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:.12em;opacity:.82}
+h1{margin:5px 0;font-size:clamp(23px,3vw,32px);letter-spacing:-.03em}
+.hero p{margin:4px 0 0;color:#e4fbfa;font-size:14px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0 14px}
+.toolbar strong{font-size:17px}
+.sort-control{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+.product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.product-card{overflow:hidden;border:1px solid var(--border);border-radius:11px;background:var(--card);box-shadow:0 2px 8px #1018280a}
+.product-media{position:relative;display:grid;place-items:center;min-height:190px;background:radial-gradient(ellipse at 50% 70%,#dcefed 0,#f1f8f7 46%,#f8fafc 100%)}
+.product-media img,.product-media video{display:block;width:100%;height:220px;object-fit:contain}
+.stock-badge{position:absolute;top:12px;left:12px;padding:5px 9px;border-radius:999px;background:#e4f6ed;color:#147a4b;font-size:11px;font-weight:800}
+.media-count{position:absolute;right:10px;bottom:10px;padding:5px 9px;border:0;border-radius:999px;background:#17212bcc;color:#fff;font-size:11px}
+.device-art{position:relative;width:76px;height:135px;border:5px solid #273442;border-radius:16px;background:linear-gradient(145deg,#d9e2ea,#9eabb7);box-shadow:0 8px 18px #17212b25;transform:rotate(-7deg)}
+.device-art:before{content:"";position:absolute;top:5px;left:50%;width:24px;height:5px;border-radius:9px;background:#273442;transform:translateX(-50%)}
+.device-art:after{content:"";position:absolute;inset:23px 9px 12px;border-radius:8px;background:linear-gradient(145deg,#d7f0eb,#78b9ad 55%,#e0c49c)}
+.product-info{padding:13px 14px 15px}
+.product-code{margin:0 0 4px;color:var(--muted);font-size:11px}
+.product-info h2{min-height:44px;margin:0;font-size:15px;line-height:1.4}
+.product-meta{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}
+.chip{padding:3px 7px;border-radius:5px;background:#f2f4f7;color:#475467;font-size:11px}
+.description{min-height:38px;margin:8px 0;color:var(--muted);font-size:12px}
+.price{display:block;color:#d34b32;font-size:19px;font-weight:800}
+.empty,.error{display:none;margin:30px 0;padding:24px 18px;border:1px dashed var(--border);border-radius:10px;background:#fff;color:var(--muted);text-align:center}
+.empty.visible,.error.visible{display:block}.error.visible{color:#b42318;border-color:#fda29b}
+.live{margin-top:12px;color:rgba(255,255,255,.82);font-size:12px}.live:before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:#a7f3d0}
+dialog{width:min(900px,94vw);max-height:90vh;padding:18px;border:1px solid var(--border);border-radius:14px;background:#fff}
+dialog::backdrop{background:#10182899}
+.dialog-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;max-height:75vh;overflow:auto}
+.gallery img,.gallery video{width:100%;max-height:62vh;object-fit:contain;background:#f2f4f7;border-radius:8px}
+.gallery a{display:block;overflow-wrap:anywhere}
+@media(max-width:900px){.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.header-inner{grid-template-columns:1fr auto;gap:10px;padding:10px 14px}.brand{font-size:18px}.search-wrap{grid-column:1/-1;grid-row:2}.month-control{font-size:11px}main{padding:16px 14px 28px}.hero{padding:18px}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.product-media{min-height:150px}.product-media img,.product-media video{height:170px}.product-info{padding:11px}.product-info h2{font-size:13px;min-height:38px}.price{font-size:16px}.description{font-size:11px}.toolbar{align-items:flex-start;flex-direction:column}}
+@media(max-width:380px){.product-grid{grid-template-columns:1fr}.product-media{min-height:180px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="brand">ĐIỆN THOẠI <span>ĐÃ NHẬP</span></div>
+    <div class="search-wrap"><input class="search" id="search" type="search" placeholder="Tìm tên máy, mã máy hoặc cấu hình..." aria-label="Tìm sản phẩm"></div>
+    <div class="month-control"><label for="month">Tháng</label><select id="month" aria-label="Chọn tháng"></select></div>
+  </div>
+</header>
+<main>
+  <section class="hero"><span class="eyebrow">DANH SÁCH SẢN PHẨM</span><h1>Điện thoại đang có sẵn</h1><p>Chỉ hiển thị những máy đã nhập kho.</p><div id="live" class="live" role="status">Đang kết nối dữ liệu…</div></section>
+  <div class="toolbar"><strong id="count" aria-live="polite"></strong><label class="sort-control" for="sort">Sắp xếp<select id="sort"><option value="name">Tên máy</option><option value="price-asc">Giá tăng dần</option><option value="price-desc">Giá giảm dần</option></select></label></div>
+  <section class="product-grid" id="products" aria-label="Danh sách điện thoại"></section>
+  <div id="empty" class="empty">Chưa có máy đã nhập phù hợp.</div>
+  <div id="error" class="error" role="alert"></div>
+</main>
+<dialog id="mediaDialog" aria-labelledby="mediaTitle">
+  <div class="dialog-head"><strong id="mediaTitle">Ảnh và video</strong><button id="mediaClose" type="button">Đóng</button></div>
+  <div class="gallery" id="gallery"></div>
+</dialog>
+<script>
+const config=window.QLBH_SUPABASE_CONFIG;
+const client=window.supabase&&config?window.supabase.createClient(config.url,config.publishableKey):null;
+const month=document.querySelector("#month"),products=document.querySelector("#products"),count=document.querySelector("#count");
+const empty=document.querySelector("#empty"),errorBox=document.querySelector("#error"),search=document.querySelector("#search"),sort=document.querySelector("#sort");
+const live=document.querySelector("#live");
+let inventory=[],channel=null,refreshing=false,refreshPending=false;
+function formatMonth(key){return"Tháng "+Number(key.slice(5))+"/"+key.slice(0,4)}
+function safeHttps(value){try{const url=new URL(value);return url.protocol==="https:"?url.href:""}catch{return""}}
+function visibleItems(){
+  const query=search.value.trim().toLocaleLowerCase("vi");
+  return inventory.filter(item=>(!month.value||item.month_key===month.value)&&
+    (!query||[item.code,item.name,item.configuration,item.description].join(" ").toLocaleLowerCase("vi").includes(query)))
+    .sort((a,b)=>sort.value==="price-asc"?a.price-b.price:sort.value==="price-desc"?b.price-a.price:a.name.localeCompare(b.name,"vi",{sensitivity:"base"}));
+}
+function openGallery(item){
+  const gallery=document.querySelector("#gallery");
+  gallery.replaceChildren();
+  document.querySelector("#mediaTitle").textContent=(item.name||"Ảnh và video")+" — "+item.media.length+" tệp";
+  for(const media of item.media){
+    const url=safeHttps(media.url);
+    if(!url)continue;
+    const type=String(media.type||"").toLowerCase();
+    const element=type.startsWith("video/")?document.createElement("video"):type.startsWith("image/")?document.createElement("img"):document.createElement("a");
+    if(element.tagName==="A"){element.href=url;element.target="_blank";element.rel="noopener";element.textContent=media.name||"Mở tệp"}
+    else{element.src=url;if(element.tagName==="VIDEO"){element.controls=true;element.playsInline=true}else element.alt=media.name||item.name||"Ảnh máy"}
+    gallery.append(element);
+  }
+  document.querySelector("#mediaDialog").showModal();
+}
+function render(){
+  const items=visibleItems();
+  products.replaceChildren();
+  for(const item of items){
+    const card=document.createElement("article");card.className="product-card";
+    const mediaBox=document.createElement("div");mediaBox.className="product-media";
+    const badge=document.createElement("span");badge.className="stock-badge";badge.textContent="Đã nhập";mediaBox.append(badge);
+    const media=(Array.isArray(item.media)?item.media:[]).filter(entry=>safeHttps(entry.url));
+    const first=media[0];
+    if(first){
+      const type=String(first.type||"").toLowerCase();
+      const preview=type.startsWith("video/")?document.createElement("video"):type.startsWith("image/")?document.createElement("img"):document.createElement("a");
+      const url=safeHttps(first.url);
+      if(preview.tagName==="A"){preview.href=url;preview.target="_blank";preview.rel="noopener";preview.textContent=first.name||"Mở tệp"}
+      else{preview.src=url;if(preview.tagName==="VIDEO"){preview.controls=true;preview.playsInline=true;preview.preload="metadata"}else preview.alt=first.name||item.name||"Ảnh máy"}
+      mediaBox.append(preview);
+      if(media.length>1){const more=document.createElement("button");more.className="media-count";more.type="button";more.textContent=media.length+" ảnh/video";more.onclick=()=>openGallery({...item,media});mediaBox.append(more)}
+    }else{
+      const device=document.createElement("div");device.className="device-art";device.setAttribute("aria-hidden","true");mediaBox.append(device);
+    }
+    const info=document.createElement("div");info.className="product-info";
+    const code=document.createElement("p");code.className="product-code";code.textContent=item.code?"Mã máy: "+item.code:"Máy chưa có mã";info.append(code);
+    const title=document.createElement("h2");title.textContent=item.name||"Điện thoại";info.append(title);
+    const meta=document.createElement("div");meta.className="product-meta";
+    for(const value of [item.configuration,item.condition,formatMonth(item.month_key)])if(value){const chip=document.createElement("span");chip.className="chip";chip.textContent=value;meta.append(chip)}
+    info.append(meta);
+    const description=document.createElement("p");description.className="description";description.textContent=item.description||"Máy đang có sẵn trong kho.";info.append(description);
+    const price=document.createElement("strong");price.className="price";price.textContent=item.price?Number(item.price).toLocaleString("vi-VN")+" ₫":"Liên hệ";info.append(price);
+    card.append(mediaBox,info);products.append(card);
+  }
+  count.textContent=items.length+" sản phẩm";
+  empty.classList.toggle("visible",items.length===0&&!errorBox.classList.contains("visible"));
+}
+function updateMonths(){
+  const selected=month.value,keys=[...new Set(inventory.map(item=>item.month_key))].sort().reverse();
+  month.replaceChildren();
+  const all=document.createElement("option");all.value="";all.textContent="Tất cả";month.append(all);
+  for(const key of keys){const option=document.createElement("option");option.value=key;option.textContent=formatMonth(key);month.append(option)}
+  month.value=keys.includes(selected)?selected:(keys[0]||"");
+}
+async function loadInventory(){
+  if(!client){errorBox.textContent="Không tải được cấu hình kết nối dữ liệu.";errorBox.classList.add("visible");live.textContent="Chưa kết nối";render();return}
+  if(refreshing){refreshPending=true;return}
+  refreshing=true;
+  try{
+    const {data,error}=await client.from("public_inventory").select("month_key,product_id,code,name,configuration,description,condition,price,media,updated_at").order("month_key",{ascending:false}).order("name",{ascending:true});
+    if(error)throw error;
+    inventory=data||[];
+    errorBox.textContent="";errorBox.classList.remove("visible");
+    updateMonths();render();live.textContent="Đang cập nhật trực tiếp";
+  }catch(error){
+    errorBox.textContent="Không tải được bảng xem: "+(error.message||String(error));
+    errorBox.classList.add("visible");live.textContent="Lỗi kết nối";render();
+  }finally{refreshing=false;if(refreshPending){refreshPending=false;loadInventory()}}
+}
+month.addEventListener("change",render);search.addEventListener("input",render);sort.addEventListener("change",render);
+document.querySelector("#mediaClose").onclick=()=>document.querySelector("#mediaDialog").close();
+if(client){
+  loadInventory();
+  channel=client.channel("public-inventory-live").on("postgres_changes",{event:"*",schema:"public",table:"public_inventory"},()=>loadInventory()).subscribe(status=>{
+    if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")live.textContent="Realtime tạm gián đoạn; hãy tải lại trang.";
+  });
+}else loadInventory();
+</script>
+</body>
+</html>
